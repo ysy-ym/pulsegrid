@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Run Node.js tests
+        run: npm test
+
+      - name: Check Python syntax
+        run: python -m py_compile skills/bass-set-maker/scripts/bass_set_maker.py
+
+      - name: Validate Docker Compose
+        run: docker compose config
+
+  docker-smoke:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build PulseGrid image
+        run: docker build --tag pulsegrid-ci .
+
+      - name: Start PulseGrid container
+        run: docker run --detach --name pulsegrid-ci --publish 4173:4173 pulsegrid-ci
+
+      - name: Wait for analysis engine health
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:4173/api/health | grep -q '"ok":true'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs pulsegrid-ci
+          exit 1
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs pulsegrid-ci
+
+      - name: Stop container
+        if: always()
+        run: docker rm --force pulsegrid-ci

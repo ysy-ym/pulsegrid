@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="PULSEGRID — a browser-based dual deck digital music mixing studio."
+    />
+    <title>PULSEGRID // Digital Mixing Studio</title>
+    <link rel="stylesheet" href="./styles.css?v=16" />
+  </head>
+  <body>
+    <div class="boot-screen" id="bootScreen" aria-hidden="true">
+      <div class="boot-mark">PG</div>
+      <div class="boot-copy">
+        <strong>PULSEGRID</strong>
+        <span>CALIBRATING SIGNAL PATH</span>
+      </div>
+      <div class="boot-line"><i></i></div>
+    </div>
+
+    <main class="app-shell" id="app">
+      <header class="topbar">
+        <div class="brand" aria-label="PULSEGRID home">
+          <div class="brand-mark"><span></span><span></span><span></span></div>
+          <div>
+            <strong>PULSEGRID</strong>
+            <small>DUAL DECK / BROWSER DSP</small>
+          </div>
+        </div>
+
+        <div class="session-strip">
+          <span class="live-dot"></span>
+          <span class="session-label">SESSION</span>
+          <button class="session-name" id="sessionName" title="重命名 Session">
+            NIGHT SIGNAL 001
+          </button>
+          <span class="divider"></span>
+          <span class="master-clock" id="masterClock">00:00:00</span>
+        </div>
+
+        <div class="global-controls">
+          <div class="cpu-readout" title="Audio engine load estimate">
+            <span>DSP</span>
+            <i><b id="cpuBar"></b></i>
+            <strong id="cpuValue">08%</strong>
+          </div>
+          <label class="master-level compact-control">
+            <span>MASTER</span>
+            <input id="masterVolume" type="range" min="0" max="1.25" value="0.88" step="0.01" />
+          </label>
+          <button class="top-button record-button" id="recordButton" title="录制主输出">
+            <span></span> REC
+          </button>
+          <button class="top-button create-button" id="openCreateButton" title="使用 Library 中的歌曲创建 Set">
+            CREATE
+          </button>
+          <button class="top-button" id="fullscreenButton" title="全屏模式">FULL</button>
+          <label class="top-button upload-button" title="上传本地歌曲">
+            <input id="fileInput" type="file" accept="audio/*" multiple hidden />
+            <span class="upload-icon">＋</span> UPLOAD
+          </label>
+        </div>
+      </header>
+
+      <section class="performance-area" aria-label="Dual deck mixer">
+        <article class="deck deck-a" data-deck="A" aria-label="Deck A">
+          <header class="deck-header">
+            <div class="deck-id"><span>A</span><small>DECK</small></div>
+            <div class="track-identity">
+              <div class="track-status-row">
+                <span class="loaded-dot"></span>
+                <span data-bind="status">READY FOR TRACK</span>
+              </div>
+              <h1 data-bind="title">Drop a track or load from library</h1>
+              <p data-bind="artist">DECK A · NO SIGNAL</p>
+            </div>
+            <div class="deck-readouts">
+              <div class="readout bpm-readout">
+                <span>BPM</span>
+                <strong data-bind="bpm">—</strong>
+                <small data-bind="tempo">±0.00%</small>
+              </div>
+              <div class="readout key-readout">
+                <span>KEY</span>
+                <strong data-bind="camelot">—</strong>
+                <small data-bind="key">NO KEY</small>
+              </div>
+              <div class="time-readout">
+                <span data-bind="elapsed">00:00.0</span>
+                <strong data-bind="remaining">−00:00.0</strong>
+              </div>
+            </div>
+            <div class="deck-locks">
+              <button class="state-button master-button" data-action="set-master">MASTER</button>
+              <button class="state-button sync-button" data-action="sync">SYNC</button>
+              <button class="state-button key-sync-button" data-action="key-sync">KEY SYNC</button>
+            </div>
+          </header>
+
+          <div class="wave-stack">
+            <div class="overview-wrap">
+              <canvas data-canvas="overview" aria-label="Deck A full track waveform"></canvas>
+              <span class="wave-label">OVERVIEW</span>
+              <span class="wave-duration" data-bind="duration">00:00</span>
+            </div>
+            <div class="zoom-wrap" data-action="scratch-zone" title="拖动波形进行 scratch / seek">
+              <canvas data-canvas="zoom" aria-label="Deck A zoomed waveform"></canvas>
+              <div class="playhead"><i></i></div>
+              <div class="phrase-counter" data-bind="phrase">BAR 00 · BEAT 0</div>
+              <div class="slip-ghost" data-bind="slip-ghost"></div>
+            </div>
+          </div>
+
+          <div class="beatgrid-strip">
+            <div class="strip-title"><span>GRID</span><i data-bind="grid-state">UNLOCKED</i></div>
+            <button data-action="grid-nudge" data-value="-0.01" title="Beatgrid 向前 10ms">◀</button>
+            <button data-action="grid-nudge" data-value="0.01" title="Beatgrid 向后 10ms">▶</button>
+            <button data-action="set-downbeat" title="将当前位置设为第一拍">SET 1</button>
+            <button data-action="bpm-adjust" data-value="-0.1">−0.1</button>
+            <button data-action="bpm-adjust" data-value="0.1">+0.1</button>
+            <button data-action="bpm-scale" data-value="0.5">÷2</button>
+            <button data-action="bpm-scale" data-value="2">×2</button>
+            <button data-action="tap-bpm" class="tap-button">TAP</button>
+            <span class="grid-offset" data-bind="grid-offset">OFFSET +0ms</span>
+          </div>
+
+          <div class="deck-workspace">
+            <section class="transport-panel">
+              <div class="jog" data-action="jog" tabindex="0" aria-label="Deck A jog wheel">
+                <div class="jog-rim"><i></i><i></i><i></i><i></i></div>
+                <div class="jog-face">
+                  <span>A</span>
+                  <strong data-bind="jog-bpm">—</strong>
+                  <small data-bind="jog-state">STANDBY</small>
+                </div>
+              </div>
+              <div class="transport-buttons">
+                <button class="cue-main" data-action="cue-main"><span>CUE</span><small>RETURN</small></button>
+                <button class="play-main" data-action="play" aria-label="Play or pause Deck A with Left Shift" title="Play / Pause Deck A · Left Shift"><i></i><span>PLAY</span><small class="play-shortcut">L SHIFT</small></button>
+                <button class="slip-button" data-action="slip"><span>SLIP</span><small>OFF</small></button>
+              </div>
+              <div class="bend-row">
+                <button data-action="pitch-bend" data-value="-1">PITCH −</button>
+                <button data-action="pitch-bend" data-value="1">PITCH +</button>
+              </div>
+            </section>
+
+            <section class="performance-panel">
+              <div class="panel-tabs">
+                <button class="active" data-pad-mode="hotcue">HOT CUE</button>
+                <button data-pad-mode="loop">LOOP</button>
+                <button data-pad-mode="jump">BEAT JUMP</button>
+              </div>
+              <div class="hotcue-grid" data-pad-panel="hotcue">
+                <button class="hotcue-pad" data-hotcue="0"><b>1</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="1"><b>2</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="2"><b>3</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="3"><b>4</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="4"><b>5</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="5"><b>6</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="6"><b>7</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="7"><b>8</b><span>EMPTY</span></button>
+              </div>
+              <div class="hidden-pad-panel loop-pad-grid" data-pad-panel="loop">
+                <button data-loop-beats="0.5"><b>1/2</b><span>BEAT</span></button>
+                <button data-loop-beats="1"><b>1</b><span>BEAT</span></button>
+                <button data-loop-beats="2"><b>2</b><span>BEATS</span></button>
+                <button data-loop-beats="4" class="selected"><b>4</b><span>BEATS</span></button>
+                <button data-loop-beats="8"><b>8</b><span>BEATS</span></button>
+                <button data-loop-beats="16"><b>16</b><span>BEATS</span></button>
+                <button data-action="loop-in"><b>IN</b><span>MANUAL</span></button>
+                <button data-action="loop-out"><b>OUT</b><span>MANUAL</span></button>
+              </div>
+              <div class="hidden-pad-panel jump-pad-grid" data-pad-panel="jump">
+                <button data-action="beat-jump" data-value="-8"><b>−8</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="-4"><b>−4</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="-1"><b>−1</b><span>BEAT</span></button>
+                <button data-action="beat-jump" data-value="1"><b>+1</b><span>BEAT</span></button>
+                <button data-action="beat-jump" data-value="4"><b>+4</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="8"><b>+8</b><span>BEATS</span></button>
+                <button data-action="memory-prev"><b>◀</b><span>MEM</span></button>
+                <button data-action="memory-next"><b>▶</b><span>MEM</span></button>
+              </div>
+              <div class="performance-footer">
+                <button data-action="memory-add">＋ MEMORY CUE</button>
+                <button data-action="quantize" class="active">QNTZ</button>
+                <button data-action="loop-toggle" class="loop-toggle">LOOP 4</button>
+                <button data-action="fx-panel-toggle" class="fx-panel-toggle" aria-expanded="false" aria-controls="deckAFxRack" title="Show Deck A effects">FX ▼</button>
+              </div>
+            </section>
+
+            <section class="tempo-panel">
+              <div class="tempo-top">
+                <span>TEMPO</span>
+                <button data-action="master-tempo" class="active">MT</button>
+              </div>
+              <div class="vertical-fader-wrap">
+                <span>+16</span>
+                <input class="vertical-fader" data-control="tempo" type="range" min="-16" max="16" step="0.01" value="0" />
+                <span>−16</span>
+                <i class="zero-mark"></i>
+              </div>
+              <output data-bind="tempo-output">+0.00</output>
+              <div class="key-shift-control">
+                <span>KEY SHIFT</span>
+                <div>
+                  <button data-action="key-shift" data-value="-1">−</button>
+                  <strong data-bind="key-shift">0</strong>
+                  <button data-action="key-shift" data-value="1">+</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="fx-rack" id="deckAFxRack" aria-label="Deck A effects" hidden>
+            <div class="rack-title"><span>FX // A</span><small data-bind="fx-state">BYPASS</small></div>
+            <div class="fx-types">
+              <button data-fx="echo" class="active">ECHO</button>
+              <button data-fx="reverb">REVERB</button>
+              <button data-fx="flanger">FLANGER</button>
+              <button data-fx="gate">GATE</button>
+              <button data-fx="filter">FILTER</button>
+            </div>
+            <div class="fx-beats">
+              <button data-fx-beat="0.25">1/4</button>
+              <button data-fx-beat="0.5">1/2</button>
+              <button data-fx-beat="1" class="active">1</button>
+              <button data-fx-beat="2">2</button>
+            </div>
+            <div class="mini-knob" data-param="fxWet" data-min="0" data-max="1" data-value="0.35" tabindex="0" role="slider">
+              <div class="knob-face"><i></i></div><span>WET</span>
+            </div>
+            <button class="fx-on" data-action="fx-toggle">FX ON</button>
+          </section>
+        </article>
+
+        <aside class="mixer" aria-label="Central mixer">
+          <div class="phase-lock" id="phaseLock">
+            <i></i><span>PHASE RAIL</span><strong>FREE</strong><i></i>
+          </div>
+
+          <div class="mixer-head">
+            <span>MIX / 01</span>
+            <div class="headphone-mix">
+              <small>CUE</small>
+              <input id="cueMix" type="range" min="0" max="1" step="0.01" value="0.5" />
+              <small>MST</small>
+            </div>
+          </div>
+
+          <div class="channel-columns">
+            <section class="channel-strip channel-a" data-channel="A">
+              <button class="channel-cue" data-action="channel-cue">CUE A</button>
+              <div class="knob-control" data-param="gain" data-min="0" data-max="1.5" data-value="1" tabindex="0" role="slider">
+                <span>TRIM</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="high" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>HI</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="mid" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>MID</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="low" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>LOW</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control filter-knob" data-param="filter" data-min="-1" data-max="1" data-value="0" tabindex="0" role="slider">
+                <span>FILTER</span><div class="knob-face"><i></i></div><output>0</output>
+              </div>
+              <div class="fader-meter-group">
+                <div class="level-meter" data-meter="A"><i></i><i></i><span></span></div>
+                <input class="channel-fader" data-control="channel-volume" type="range" min="0" max="1.15" step="0.01" value="0.9" />
+              </div>
+            </section>
+
+            <section class="channel-strip channel-b" data-channel="B">
+              <button class="channel-cue" data-action="channel-cue">CUE B</button>
+              <div class="knob-control" data-param="gain" data-min="0" data-max="1.5" data-value="1" tabindex="0" role="slider">
+                <span>TRIM</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="high" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>HI</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="mid" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>MID</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control" data-param="low" data-min="-24" data-max="6" data-value="0" tabindex="0" role="slider">
+                <span>LOW</span><div class="knob-face"><i></i></div><output>0.0</output>
+              </div>
+              <div class="knob-control filter-knob" data-param="filter" data-min="-1" data-max="1" data-value="0" tabindex="0" role="slider">
+                <span>FILTER</span><div class="knob-face"><i></i></div><output>0</output>
+              </div>
+              <div class="fader-meter-group">
+                <div class="level-meter" data-meter="B"><i></i><i></i><span></span></div>
+                <input class="channel-fader" data-control="channel-volume" type="range" min="0" max="1.15" step="0.01" value="0.9" />
+              </div>
+            </section>
+          </div>
+
+          <div class="crossfader-zone">
+            <div class="master-meter" id="masterMeter">
+              <span>L</span><i><b></b></i><i><b></b></i><span>R</span>
+            </div>
+            <div class="cross-label"><span>A</span><small>EQUAL POWER</small><span>B</span></div>
+            <input id="crossfader" class="crossfader" type="range" min="-1" max="1" step="0.001" value="0" aria-label="Crossfader" />
+            <div class="curve-selector">
+              <button data-curve="smooth" class="active">SMOOTH</button>
+              <button data-curve="cut">CUT</button>
+            </div>
+          </div>
+        </aside>
+
+        <article class="deck deck-b" data-deck="B" aria-label="Deck B">
+          <header class="deck-header">
+            <div class="deck-id"><span>B</span><small>DECK</small></div>
+            <div class="track-identity">
+              <div class="track-status-row">
+                <span class="loaded-dot"></span>
+                <span data-bind="status">READY FOR TRACK</span>
+              </div>
+              <h1 data-bind="title">Drop a track or load from library</h1>
+              <p data-bind="artist">DECK B · NO SIGNAL</p>
+            </div>
+            <div class="deck-readouts">
+              <div class="readout bpm-readout">
+                <span>BPM</span>
+                <strong data-bind="bpm">—</strong>
+                <small data-bind="tempo">±0.00%</small>
+              </div>
+              <div class="readout key-readout">
+                <span>KEY</span>
+                <strong data-bind="camelot">—</strong>
+                <small data-bind="key">NO KEY</small>
+              </div>
+              <div class="time-readout">
+                <span data-bind="elapsed">00:00.0</span>
+                <strong data-bind="remaining">−00:00.0</strong>
+              </div>
+            </div>
+            <div class="deck-locks">
+              <button class="state-button master-button" data-action="set-master">MASTER</button>
+              <button class="state-button sync-button" data-action="sync">SYNC</button>
+              <button class="state-button key-sync-button" data-action="key-sync">KEY SYNC</button>
+            </div>
+          </header>
+
+          <div class="wave-stack">
+            <div class="overview-wrap">
+              <canvas data-canvas="overview" aria-label="Deck B full track waveform"></canvas>
+              <span class="wave-label">OVERVIEW</span>
+              <span class="wave-duration" data-bind="duration">00:00</span>
+            </div>
+            <div class="zoom-wrap" data-action="scratch-zone" title="拖动波形进行 scratch / seek">
+              <canvas data-canvas="zoom" aria-label="Deck B zoomed waveform"></canvas>
+              <div class="playhead"><i></i></div>
+              <div class="phrase-counter" data-bind="phrase">BAR 00 · BEAT 0</div>
+              <div class="slip-ghost" data-bind="slip-ghost"></div>
+            </div>
+          </div>
+
+          <div class="beatgrid-strip">
+            <div class="strip-title"><span>GRID</span><i data-bind="grid-state">UNLOCKED</i></div>
+            <button data-action="grid-nudge" data-value="-0.01">◀</button>
+            <button data-action="grid-nudge" data-value="0.01">▶</button>
+            <button data-action="set-downbeat">SET 1</button>
+            <button data-action="bpm-adjust" data-value="-0.1">−0.1</button>
+            <button data-action="bpm-adjust" data-value="0.1">+0.1</button>
+            <button data-action="bpm-scale" data-value="0.5">÷2</button>
+            <button data-action="bpm-scale" data-value="2">×2</button>
+            <button data-action="tap-bpm" class="tap-button">TAP</button>
+            <span class="grid-offset" data-bind="grid-offset">OFFSET +0ms</span>
+          </div>
+
+          <div class="deck-workspace">
+            <section class="transport-panel">
+              <div class="jog" data-action="jog" tabindex="0" aria-label="Deck B jog wheel">
+                <div class="jog-rim"><i></i><i></i><i></i><i></i></div>
+                <div class="jog-face">
+                  <span>B</span>
+                  <strong data-bind="jog-bpm">—</strong>
+                  <small data-bind="jog-state">STANDBY</small>
+                </div>
+              </div>
+              <div class="transport-buttons">
+                <button class="cue-main" data-action="cue-main"><span>CUE</span><small>RETURN</small></button>
+                <button class="play-main" data-action="play" aria-label="Play or pause Deck B with Right Shift" title="Play / Pause Deck B · Right Shift"><i></i><span>PLAY</span><small class="play-shortcut">R SHIFT</small></button>
+                <button class="slip-button" data-action="slip"><span>SLIP</span><small>OFF</small></button>
+              </div>
+              <div class="bend-row">
+                <button data-action="pitch-bend" data-value="-1">PITCH −</button>
+                <button data-action="pitch-bend" data-value="1">PITCH +</button>
+              </div>
+            </section>
+
+            <section class="performance-panel">
+              <div class="panel-tabs">
+                <button class="active" data-pad-mode="hotcue">HOT CUE</button>
+                <button data-pad-mode="loop">LOOP</button>
+                <button data-pad-mode="jump">BEAT JUMP</button>
+              </div>
+              <div class="hotcue-grid" data-pad-panel="hotcue">
+                <button class="hotcue-pad" data-hotcue="0"><b>1</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="1"><b>2</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="2"><b>3</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="3"><b>4</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="4"><b>5</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="5"><b>6</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="6"><b>7</b><span>EMPTY</span></button>
+                <button class="hotcue-pad" data-hotcue="7"><b>8</b><span>EMPTY</span></button>
+              </div>
+              <div class="hidden-pad-panel loop-pad-grid" data-pad-panel="loop">
+                <button data-loop-beats="0.5"><b>1/2</b><span>BEAT</span></button>
+                <button data-loop-beats="1"><b>1</b><span>BEAT</span></button>
+                <button data-loop-beats="2"><b>2</b><span>BEATS</span></button>
+                <button data-loop-beats="4" class="selected"><b>4</b><span>BEATS</span></button>
+                <button data-loop-beats="8"><b>8</b><span>BEATS</span></button>
+                <button data-loop-beats="16"><b>16</b><span>BEATS</span></button>
+                <button data-action="loop-in"><b>IN</b><span>MANUAL</span></button>
+                <button data-action="loop-out"><b>OUT</b><span>MANUAL</span></button>
+              </div>
+              <div class="hidden-pad-panel jump-pad-grid" data-pad-panel="jump">
+                <button data-action="beat-jump" data-value="-8"><b>−8</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="-4"><b>−4</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="-1"><b>−1</b><span>BEAT</span></button>
+                <button data-action="beat-jump" data-value="1"><b>+1</b><span>BEAT</span></button>
+                <button data-action="beat-jump" data-value="4"><b>+4</b><span>BEATS</span></button>
+                <button data-action="beat-jump" data-value="8"><b>+8</b><span>BEATS</span></button>
+                <button data-action="memory-prev"><b>◀</b><span>MEM</span></button>
+                <button data-action="memory-next"><b>▶</b><span>MEM</span></button>
+              </div>
+              <div class="performance-footer">
+                <button data-action="memory-add">＋ MEMORY CUE</button>
+                <button data-action="quantize" class="active">QNTZ</button>
+                <button data-action="loop-toggle" class="loop-toggle">LOOP 4</button>
+                <button data-action="fx-panel-toggle" class="fx-panel-toggle" aria-expanded="false" aria-controls="deckBFxRack" title="Show Deck B effects">FX ▼</button>
+              </div>
+            </section>
+
+            <section class="tempo-panel">
+              <div class="tempo-top">
+                <span>TEMPO</span>
+                <button data-action="master-tempo" class="active">MT</button>
+              </div>
+              <div class="vertical-fader-wrap">
+                <span>+16</span>
+                <input class="vertical-fader" data-control="tempo" type="range" min="-16" max="16" step="0.01" value="0" />
+                <span>−16</span>
+                <i class="zero-mark"></i>
+              </div>
+              <output data-bind="tempo-output">+0.00</output>
+              <div class="key-shift-control">
+                <span>KEY SHIFT</span>
+                <div>
+                  <button data-action="key-shift" data-value="-1">−</button>
+                  <strong data-bind="key-shift">0</strong>
+                  <button data-action="key-shift" data-value="1">+</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="fx-rack" id="deckBFxRack" aria-label="Deck B effects" hidden>
+            <div class="rack-title"><span>FX // B</span><small data-bind="fx-state">BYPASS</small></div>
+            <div class="fx-types">
+              <button data-fx="echo" class="active">ECHO</button>
+              <button data-fx="reverb">REVERB</button>
+              <button data-fx="flanger">FLANGER</button>
+              <button data-fx="gate">GATE</button>
+              <button data-fx="filter">FILTER</button>
+            </div>
+            <div class="fx-beats">
+              <button data-fx-beat="0.25">1/4</button>
+              <button data-fx-beat="0.5">1/2</button>
+              <button data-fx-beat="1" class="active">1</button>
+              <button data-fx-beat="2">2</button>
+            </div>
+            <div class="mini-knob" data-param="fxWet" data-min="0" data-max="1" data-value="0.35" tabindex="0" role="slider">
+              <div class="knob-face"><i></i></div><span>WET</span>
+            </div>
+            <button class="fx-on" data-action="fx-toggle">FX ON</button>
+          </section>
+        </article>
+      </section>
+
+      <section class="library-area" aria-label="Music library">
+        <aside class="crate-sidebar">
+          <div class="library-title-row">
+            <div>
+              <span>LIBRARY</span>
+              <strong><b id="trackCount">0</b> TRACKS</strong>
+            </div>
+            <button id="newCrateButton" title="新建 Crate">＋</button>
+          </div>
+          <nav id="crateNav" aria-label="Playlists and crates">
+            <p>COLLECTION</p>
+            <button class="active" data-list="all"><i class="nav-icon grid-icon"></i><span>All Tracks</span><b>0</b></button>
+            <button data-list="recent"><i class="nav-icon pulse-icon"></i><span>Recently Added</span><b>0</b></button>
+            <button data-list="analyzing"><i class="nav-icon scan-icon"></i><span>To Analyze</span><b>0</b></button>
+            <p>SMART LISTS</p>
+            <button data-list="harmonic"><i class="nav-icon key-icon"></i><span>Harmonic Match</span><b>A/B</b></button>
+            <button data-list="peak"><i class="nav-icon bolt-icon"></i><span>Peak Energy</span><b>4★</b></button>
+            <button data-list="melodic"><i class="nav-icon wave-icon"></i><span>Melodic Reset</span><b>TAG</b></button>
+            <p>CRATES</p>
+            <div id="customCrates"></div>
+          </nav>
+          <div class="storage-note">
+            <span>LOCAL SESSION</span>
+            <small>上传音频仅保留在当前浏览器会话</small>
+          </div>
+        </aside>
+
+        <section class="track-browser">
+          <header class="browser-toolbar">
+            <label class="search-box">
+              <span></span>
+              <input id="librarySearch" type="search" placeholder="Search title, artist, tag…" />
+              <kbd>⌘ K</kbd>
+            </label>
+            <div class="browser-actions">
+              <button id="analyzeAllButton">ANALYZE ALL</button>
+              <button id="sortButton">SORT: BPM</button>
+              <label class="mini-upload"><input id="miniFileInput" type="file" accept="audio/*" multiple hidden />＋ ADD MUSIC</label>
+            </div>
+          </header>
+          <div class="track-table-wrap">
+            <table class="track-table">
+              <thead>
+                <tr>
+                  <th class="index-col">#</th>
+                  <th>TRACK</th>
+                  <th>TAG</th>
+                  <th>BPM</th>
+                  <th>KEY</th>
+                  <th>TIME</th>
+                  <th>RATING</th>
+                  <th class="load-col">LOAD</th>
+                </tr>
+              </thead>
+              <tbody id="trackRows"></tbody>
+            </table>
+            <div class="empty-library" id="emptyLibrary" hidden>
+              <div class="empty-wave"><i></i><i></i><i></i><i></i><i></i></div>
+              <strong>No tracks in this view</strong>
+              <span>上传歌曲，或选择另一个智能列表</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="setlist-panel" id="setlistPanel">
+          <header class="setlist-header">
+            <div>
+              <span>SET TRACKLIST // CUE MOMENTS</span>
+              <strong id="setlistSummary">NO SET CREATED</strong>
+            </div>
+            <button class="auto-play-button" id="autoPlayButton" disabled><i></i>AUTO PLAY</button>
+          </header>
+          <div class="set-readiness" id="setReadiness">
+            <div><span>BASIC READY</span><strong id="basicReadyCount">0 / 0</strong></div>
+            <div><span>STRUCTURE READY</span><strong id="cueReadyCount">0 / 0</strong></div>
+            <b id="engineHealth">CHECKING ENGINE</b>
+          </div>
+          <div class="setlist-tracklist" id="setlistTracklist">
+            <div class="setlist-empty" id="setlistEmpty">
+              <div class="cue-map-icon"><i></i><i></i><i></i><i></i></div>
+              <strong>BUILD FROM CUE MOMENTS</strong>
+              <span>上传并分析歌曲，然后描述时长、风格与能量曲线。</span>
+              <button id="emptyCreateButton">OPEN SET CREATION</button>
+            </div>
+          </div>
+          <div class="set-live-strip" id="setLiveStrip" hidden>
+            <span id="setLiveState">AUTO // ARMED</span>
+            <strong id="setLiveNow">NOW —</strong>
+            <small id="setLiveNext">NEXT —</small>
+            <button id="takeManualButton">TAKE MANUAL</button>
+          </div>
+          <div class="setlist-footer">
+            <button id="editSetButton">＋ SET CREATION</button>
+            <button id="clearSetButton" disabled>CLEAR ALL</button>
+          </div>
+          <div class="analysis-card" id="analysisCard">
+            <div class="analysis-scan"><i></i></div>
+            <div>
+              <span>BASS-SET-MAKER</span>
+              <strong id="analysisStatus">IDLE / DROP AUDIO TO START</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <section class="create-workspace" id="createWorkspace" aria-hidden="true">
+      <div class="create-backdrop" data-close-create></div>
+      <div class="create-console" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+        <header>
+          <div>
+            <span>CREATE // SET ENGINE</span>
+            <h2 id="createTitle">SET CREATION</h2>
+          </div>
+          <button class="create-close" data-close-create aria-label="关闭 Set Creation">×</button>
+        </header>
+        <div class="create-body">
+          <section class="create-request-panel">
+            <div class="section-kicker"><span>01</span> DESCRIBE THE SET</div>
+            <label class="set-request-input">
+              <span>SET BRIEF</span>
+              <textarea id="setRequest" rows="6" placeholder="例如：制作一套 30 分钟 Illenium 风格 festival set，以 melodic 为主，穿插 3–5 个 heavy bursts，drop 必须完整，结尾 emotional。"></textarea>
+              <small>Set Engine 会从 build、drop、reset 与 finale cue moments 编排，而不是整首歌顺序播放。</small>
+            </label>
+            <div class="constraint-chips" id="constraintChips">
+              <button data-prompt-chip="30 ± 5 分钟">30 ± 5 MIN</button>
+              <button data-prompt-chip="festival cue moments">FESTIVAL</button>
+              <button data-prompt-chip="melodic 为主，穿插 heavy bursts">MELODIC → HEAVY</button>
+              <button data-prompt-chip="drop 必须完整">COMPLETE DROPS</button>
+              <button data-prompt-chip="harmonic safe，不要 vocal clash">HARMONIC SAFE</button>
+              <button data-prompt-chip="emotional finale">EMOTIONAL FINALE</button>
+            </div>
+            <div class="understood-row">
+              <span>UNDERSTOOD</span>
+              <strong id="understoodRequest">等待输入 set 需求</strong>
+            </div>
+          </section>
+
+          <aside class="create-status-panel">
+            <div class="section-kicker"><span>02</span> SOURCE READINESS</div>
+            <div class="readiness-meter">
+              <div><span>BASIC READY</span><strong id="createBasicReady">0 / 0</strong></div>
+              <i><b id="basicReadyBar"></b></i>
+            </div>
+            <div class="readiness-meter cue-meter">
+              <div><span>STRUCTURE READY</span><strong id="createCueReady">0 / 0</strong></div>
+              <i><b id="cueReadyBar"></b></i>
+            </div>
+            <dl class="engine-facts">
+              <div><dt>ANALYZER</dt><dd>bass-set-maker / heuristic</dd></div>
+              <div><dt>CUE DATA</dt><dd>BUILD · DROP · TAIL · OUTRO</dd></div>
+              <div><dt>PLAN SAFETY</dt><dd>PHRASE · KEY · LOW-END OWNER</dd></div>
+            </dl>
+            <div class="create-warning" id="createWarning">
+              <span>NO SOURCE AUDIO</span>
+              <p>先上传歌曲；默认 Library 不包含任何虚构歌单或音轨。</p>
+            </div>
+          </aside>
+        </div>
+        <footer>
+          <div class="create-progress" id="createProgress">
+            <i></i><span>READ AUDIO → BPM / KEY → STRUCTURE → CUE MAP → PLAN</span>
+          </div>
+          <button class="create-set-button" id="createSetButton">ADD MUSIC</button>
+        </footer>
+      </div>
+    </section>
+
+    <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+      <div>
+        <span>＋</span>
+        <strong>DROP AUDIO INTO PULSEGRID</strong>
+        <small>WAV · MP3 · AIFF · M4A · FLAC (browser support varies)</small>
+      </div>
+    </div>
+
+    <div class="audio-gate" id="audioGate">
+      <div class="gate-card">
+        <div class="gate-signal"><i></i><i></i><i></i><i></i><i></i></div>
+        <span>AUDIO ENGINE PAUSED</span>
+        <strong>Enable the signal path</strong>
+        <p>浏览器需要一次点击才能启动 Web Audio、FX 与自动混音控制。</p>
+        <button id="enableAudioButton">ENABLE AUDIO</button>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <script src="./app.js?v=23" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bass Set Maker"
+  short_description: "Builds bass music DJ sets from audio"
+  default_prompt: "Use $bass-set-maker to create a melodic and heavy bass music DJ set from local audio or SoundCloud links."

@@ -1,0 +1,97 @@
+project:
+  sample_rate: 44100
+  target_lufs: -14.0
+  output_name: bass_set
+
+style:
+  genre: melodic-heavy-bass
+  reference_artists:
+    melodic:
+      - illenium
+      - dabin
+      - slander
+      - said the sky
+      - seven lions
+    heavy:
+      - excision
+      - wooli
+      - subtronics
+      - svdden death
+      - marauda
+  allow_quick_cuts: true
+  allow_double_drops: true
+  avoid_abrupt_transitions: true
+  profiles:
+    melodic_heavy:
+      cue_moment_density: moderate
+      vocal_anchor_sec: [90, 180]
+      heavy_burst_sec: [60, 150]
+      max_heavy_bursts_before_reset: 3
+    festival_edit:
+      cue_moment_density: high
+      target_cue_moments_30min: [18, 24]
+      vocal_anchor_sec: [90, 180]
+      heavy_burst_sec: [30, 75]
+      anthem_reset_sec: [60, 150]
+      finale_release_pct: [0.85, 1.0]
+      max_heavy_bursts_before_reset: 5
+      require_reset_after_heavy_micro_run: true
+  planning_roles:
+    - signature_vocal_anchor
+    - heavy_burst
+    - same_song_remix_pivot
+    - anthem_reset
+    - acapella_bridge
+    - finale_release
+
+planning:
+  default_duration_tolerance_minutes: 5.0
+  min_reliable_cue_confidence: 0.62
+  min_high_risk_cue_confidence: 0.72
+  canonical_bpm_targets:
+    melodic-heavy-bass: 140
+    dubstep: 140
+    melodic-dubstep: 140
+    future-bass: 150
+    trap: 150
+    dnb: 174
+  direct_beatmatch_window: 0.06
+  max_time_stretch: 0.08
+  preferred_phrase_beats: 32
+  energy_curve_10_tracks: [3.5, 4.5, 5.5, 6.8, 8.2, 5.8, 7.4, 9.0, 9.3, 6.5]
+  festival_edit_arc:
+    opener_roles: [signature_vocal_anchor]
+    heavy_cluster_roles: [heavy_burst]
+    post_cluster_reset_roles: [anthem_reset, signature_vocal_anchor]
+    finale_roles: [finale_release, signature_vocal_anchor]
+    max_consecutive_heavy_bursts: 5
+
+render:
+  transition_beats:
+    long_blend_eq: 64
+    outro_intro_blend: 64
+    vocal_outro_instrumental_intro: 64
+    build_to_drop: 32
+    build_to_build_drop: 32
+    bass_swap: 32
+    intro_over_drop_tail: 32
+    breakdown_reset: 32
+    tempo_transition: 32
+    loop_roll_drop: 16
+    drop_swap: 16
+    double_drop: 16
+    echo_cut: 16
+    echo_reset: 16
+    backspin_brake: 8
+    hard_cut_on_one: 4
+    fallback_crossfade: 16
+    # Higher-level festival-edit intents must be resolved to renderable
+    # transition types before full-mix rendering.
+    same_song_remix_pivot: null
+    anthem_mashup_reset: null
+    heavy_micro_run: null
+    acapella_hook_bridge: null
+  eq_split_hz:
+    low: 200
+    high: 5000
+  limiter_ceiling_db: -1.0

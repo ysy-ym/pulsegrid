@@ -1,0 +1,21 @@
+name: pulsegrid
+
+services:
+  pulsegrid:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pulsegrid:local
+    environment:
+      PULSEGRID_HOST: 0.0.0.0
+      PULSEGRID_PORT: 4173
+      PULSEGRID_PYTHON: /app/.venv/bin/python
+      PULSEGRID_DATA_DIR: /app/data
+    ports:
+      - "4173:4173"
+    volumes:
+      - pulsegrid-runtime:/app/data
+    restart: unless-stopped
+
+volumes:
+  pulsegrid-runtime:

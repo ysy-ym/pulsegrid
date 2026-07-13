@@ -1,0 +1,23 @@
+{
+  "name": "pulsegrid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first browser DJ mixing studio powered by bass-set-maker.",
+  "homepage": "https://github.com/ysy-ym/pulsegrid#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ysy-ym/pulsegrid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ysy-ym/pulsegrid/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node digital-mixer/server.mjs",
+    "test": "node --test digital-mixer/transition-policy.test.mjs",
+    "check": "node --check digital-mixer/server.mjs && node --check digital-mixer/app.js && node --check digital-mixer/analysis-worker.js && node --check digital-mixer/pitch-processor.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

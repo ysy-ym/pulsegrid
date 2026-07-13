@@ -1,0 +1,55 @@
+# Local audio and generated sets
+projects/
+audio/
+analysis/
+setplan/
+render/
+cache/
+demix/
+spec/
+patterns/
+*.mp3
+*.wav
+*.aif
+*.aiff
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.ncm
+*.npy
+*.npz
+*.pt
+*.pth
+*.onnx
+
+# Runtime uploads, analysis jobs, and caches
+digital-mixer/runtime/
+runtime/
+.cache/
+**/.cache/
+__pycache__/
+*.py[cod]
+
+# Local environments and dependencies
+.venv/
+digital-mixer/.venv
+.python/
+node_modules/
+dist/
+release/
+*.zip
+*.tar.gz
+
+# Local settings, logs, and OS files
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
