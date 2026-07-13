@@ -1,13 +1,25 @@
 # PulseGrid
 
-**Local-first digital DJ mixing and bass-music set creation in your browser.**
+## AI does not just pick the next track. It builds the handoff.
+
+**A first-of-its-kind open-source, AI-native DJ workstation that connects track analysis, structure-aware cueing, set planning, transition audit, and automated performance in one local workflow.**
+
+**AI 不只是帮你选择下一首歌，而是参与每一次接歌。PulseGrid 把歌曲分析、结构化 Cue、Set 编排、转场审计和自动演出放进同一套本地工作流。**
 
 [![CI](https://github.com/ysy-ym/pulsegrid/actions/workflows/ci.yml/badge.svg)](https://github.com/ysy-ym/pulsegrid/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ysy-ym/pulsegrid)](https://github.com/ysy-ym/pulsegrid/releases)
 
-[中文说明](#中文说明) · [English](#english)
+[中文说明](#中文说明) · [English](#english) · [Download / Releases](https://github.com/ysy-ym/pulsegrid/releases)
 
-> This repository contains the PulseGrid web application and its local `bass-set-maker` analysis/planning engine. It does **not** contain songs, a prebuilt Library, historical `projects/`, user uploads, or generated DJ sets.
+![PulseGrid dual-deck AI DJ workstation with cue-aware Set Creation and Auto Play](docs/images/pulsegrid-console.png)
+
+<sub>双 Deck、结构化 Cue、Set Tracklist、转场校验和 Auto Play 全部在同一个工作区。Dual decks, structure-aware cues, transition review, and Auto Play in one workspace.</sub>
+
+**From raw tracks to a performance-ready set:** `Analyze → Understand structure → Plan Cue 8 → Cue 5 → Preview & audit → Auto Play`
+
+PulseGrid is not another end-of-song crossfader. It analyzes BPM, key, beatgrid, energy, double drops, and musical sections; builds a set from a natural-language brief; exposes every planned handoff for review; and then performs the approved transitions while driving EQ, Filter, FX, and the Crossfader. Every Cue remains visible and editable by the DJ.
+
+> Your music stays yours. The app, analysis engine, uploads, and results run locally. This repository contains no songs, prebuilt Library, historical `projects/`, user uploads, or generated DJ sets.
 
 ---
 
@@ -15,11 +27,23 @@
 
 ### 产品简介
 
-PulseGrid 是一套在本机浏览器中运行的双 Deck 数字 DJ 软件，界面和工作方式参考专业 DJ 软件，同时把曲目结构分析、Cue 点规划、Set Creation 和 Auto Play 集成在同一个本地应用中。
+PulseGrid 是一套在本机浏览器中运行的开源 AI-native 双 Deck DJ 工作站。它不仅提供专业 DJ 软件常见的波形、Sync、Cue、Loop、EQ、FX 和混音控制，还让 AI 介入从单曲分析到整场演出的完整链路。
 
-你可以上传自己的歌曲，分析 BPM、调性、Beatgrid、能量和段落结构；也可以用自然语言描述想要的 Set，让系统基于 Library 中已经分析好的歌曲规划曲序、接歌点和转场自动化。
+你可以上传自己的歌曲，分析 BPM、调性、Beatgrid、能量、双 Drop 和段落结构；再用自然语言描述想要的时长、风格和能量曲线，让系统基于 Library 中已分析的歌曲规划曲序、每一对歌曲专属的 Cue 8 → Cue 5 接歌点，以及 EQ / Filter / FX / Crossfader 自动化。
 
 PulseGrid 采用本地优先设计：网页、分析服务、音频和分析结果都在你的电脑上运行和保存，不需要把歌曲上传到第三方云服务。
+
+### 为什么它不只是 Auto Mix
+
+| 常见 Auto Mix | PulseGrid |
+| --- | --- |
+| 常在歌尾淡出、歌头淡入 | 根据段落、Phrase、Drop 和能量选择专属接歌点 |
+| 接歌决定隐藏在黑盒中 | Cue 8 → Cue 5 在 Deck 与 Tracklist 中可见、可试听、可修改 |
+| 使用统一的淡入淡出曲线 | 为每一组相邻歌曲规划 EQ、Filter、FX 和 Crossfader 动作 |
+| 播放一个排序后的歌单 | 根据自然语言需求创建完整 Set 和能量叙事 |
+| 自动播放后只能等待结果 | 先 Preview 和 transition audit，再确认 Auto Play；随时可手动接管 |
+
+这套设计的重点不是让 AI 取代 DJ，而是把原本耗时的分析、找点、试接和编排变成一套透明、可校验、可编辑的协作流程。
 
 ### 主要功能
 
@@ -261,11 +285,23 @@ GitHub Pages 只能托管静态文件。PulseGrid 的 Analyze、Set Creation 和
 
 ### Overview
 
-PulseGrid is a local, browser-based dual-deck DJ application. It combines a professional-style mixing workflow with track-structure analysis, cue planning, Set Creation, transition review, and Auto Play.
+PulseGrid is an open-source, local, AI-native dual-deck DJ workstation. It combines the waveforms, Sync, cues, loops, EQ, FX, and hands-on controls expected from professional DJ software with an intelligent workflow that reaches from individual-track analysis to a complete automated performance.
 
-Upload your own tracks to analyze BPM, key, beatgrid, energy, waveform, and musical structure. You can also describe a desired set in natural language and let PulseGrid build a cue-aware arrangement from the analyzed tracks in your Library.
+Upload your own tracks to analyze BPM, key, beatgrid, energy, double drops, waveform, and musical structure. Then describe the duration, style, and energy arc you want in natural language. PulseGrid uses the analyzed Library to plan the order, a transition-specific Cue 8 → Cue 5 handoff for each neighboring pair, and the EQ / Filter / FX / Crossfader automation required to perform it.
 
 PulseGrid is local-first: the web app, analysis service, audio files, and analysis results run and remain on your computer. Your music does not need to be sent to a third-party cloud service.
+
+### Why this is more than Auto Mix
+
+| Typical Auto Mix | PulseGrid |
+| --- | --- |
+| Fades out near the end and fades in near the beginning | Selects transition points from phrases, sections, drops, and energy |
+| Keeps handoff decisions inside a black box | Shows Cue 8 → Cue 5 on the decks and Tracklist for listening and editing |
+| Reuses a generic fade curve | Plans EQ, Filter, FX, and Crossfader moves for each neighboring pair |
+| Plays an ordered playlist | Creates a full set and energy narrative from a natural-language brief |
+| Asks you to trust the result | Provides Preview and transition audit before Auto Play, with manual takeover at any time |
+
+The goal is not to replace the DJ. It is to turn the slow work of analysis, cue discovery, transition testing, and set planning into a transparent collaboration that the DJ can inspect, correct, and perform.
 
 ### Product features
 
